@@ -1,4 +1,4 @@
-package com.example.gallarystudy
+package com.example.adkstudy
 
 import org.junit.Test
 

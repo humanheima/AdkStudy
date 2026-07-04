@@ -1,4 +1,4 @@
-package com.example.gallarystudy
+package com.example.adkstudy
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
