@@ -67,6 +67,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.google.adk.kotlin.core.android)
+    implementation(libs.mlkit.genai.prompt)
     implementation(libs.material)
     ksp(libs.google.adk.kotlin.processor)
     testImplementation(libs.junit)
