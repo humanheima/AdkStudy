@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">AdkStudy</string>
+    <string name="run_agent">查询上海当前时间</string>
+    <string name="agent_result_placeholder">点击按钮后显示 Agent 返回结果</string>
 </resources>

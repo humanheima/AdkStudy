@@ -1,7 +1,20 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
 }
+
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use(::load)
+    }
+}
+
+val googleApiKey = localProperties.getProperty("GOOGLE_API_KEY")
+    ?: providers.gradleProperty("GOOGLE_API_KEY").orNull
+    ?: throw GradleException("Missing GOOGLE_API_KEY. Define it in local.properties or pass -PGOOGLE_API_KEY.")
 
 android {
     namespace = "com.example.adkstudy"
@@ -19,6 +32,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "GOOGLE_API_KEY",
+            "\"${googleApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+        )
     }
 
     buildTypes {
@@ -27,6 +45,9 @@ android {
                 enable = false
             }
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     packaging {
         resources {
