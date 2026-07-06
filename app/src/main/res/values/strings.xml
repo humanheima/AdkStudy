@@ -7,4 +7,14 @@
     <string name="on_device_unavailable">端侧模型不可用：%1$s</string>
     <string name="weather_result_placeholder">点击“查询天气”显示天气信息</string>
     <string name="weather_fetching">正在获取天气…</string>
+    <!-- Agent Team -->
+    <string name="agent_team_entry">Agent Team 多智能体协作演示 →</string>
+    <string name="agent_team_title">Agent Team Demo</string>
+    <string name="agent_team_desc">根据 ADK 教程构建的 Agent 团队：\n• greeting_agent 处理问候\n• farewell_agent 处理告别\n• rootAgent 自行处理天气查询，并将其余请求委托给子 Agent</string>
+    <string name="agent_team_btn_greeting">打个招呼 👋</string>
+    <string name="agent_team_btn_farewell">说再见 👋</string>
+    <string name="agent_team_btn_weather">查上海天气 🌤</string>
+    <string name="agent_team_btn_send">发送</string>
+    <string name="agent_team_input_hint">输入消息…</string>
+    <string name="agent_team_chat_hint">点击上方按钮或自定义输入，观察不同类型的请求被哪个 Agent 处理\n</string>
 </resources>

@@ -95,6 +95,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Agent Team 入口
+        findViewById<MaterialButton>(R.id.btnAgentTeam).setOnClickListener {
+            startActivity(android.content.Intent(this, AgentTeamActivity::class.java))
+        }
+
         // Weather query button
         val weatherButton = findViewById<MaterialButton>(R.id.btnQueryWeather)
         weatherButton.setOnClickListener {
