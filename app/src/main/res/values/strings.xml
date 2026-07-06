@@ -5,4 +5,6 @@
     <string name="agent_result_placeholder">点击按钮后显示 Agent 返回结果</string>
     <string name="on_device_initializing">正在初始化端侧模型（可能触发下载）…</string>
     <string name="on_device_unavailable">端侧模型不可用：%1$s</string>
+    <string name="weather_result_placeholder">点击“查询天气”显示天气信息</string>
+    <string name="weather_fetching">正在获取天气…</string>
 </resources>

@@ -22,6 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 
 /**
  * Created by dumingwei on 2026/6/30
@@ -37,6 +40,7 @@ class MainActivity : AppCompatActivity() {
             sessionService = sessionService
         )
     }
+
     @Volatile
     private var onDeviceRunner: InMemoryRunner? = null
 
@@ -53,22 +57,7 @@ class MainActivity : AppCompatActivity() {
         val resultView = findViewById<MaterialTextView>(R.id.tvAgentResult)
         findViewById<MaterialButton>(R.id.btnRunAgent).setOnClickListener {
             lifecycleScope.launch {
-                runner.runAsync(
-                    userId = "user-123",
-                    sessionId = "session-123",
-                    newMessage = Content(
-                        role = Role.USER,
-                        parts = listOf(Part(text = "上海现在几点了？"))
-                    )
-                )
-                    .flowOn(Dispatchers.IO)
-                    .collect { event ->
-                        val text = event.content?.parts?.firstOrNull()?.text
-                        if (!text.isNullOrBlank()) {
-                            resultView.text = text
-                            Log.d("Agent", text)
-                        }
-                    }
+                execute("上海现在几点了？", resultView)
             }
         }
 
@@ -103,6 +92,54 @@ class MainActivity : AppCompatActivity() {
                 } finally {
                     onDeviceButton.isEnabled = true
                 }
+            }
+        }
+
+        // Weather query button
+        val weatherButton = findViewById<MaterialButton>(R.id.btnQueryWeather)
+        val weatherResultView = findViewById<MaterialTextView>(R.id.tvWeatherResult)
+        weatherButton.setOnClickListener {
+            weatherButton.isEnabled = false
+            weatherResultView.text = getString(R.string.weather_fetching)
+            lifecycleScope.launch {
+                val weatherText = fetchWeather("Shanghai")
+                weatherResultView.text = weatherText
+                weatherButton.isEnabled = true
+            }
+        }
+    }
+
+    private suspend fun execute(text: String, resultView: MaterialTextView?) {
+        runner.runAsync(
+            userId = "user-123",
+            sessionId = "session-123",
+            newMessage = Content(
+                role = Role.USER,
+                parts = listOf(Part(text = text))
+            )
+        )
+            .flowOn(Dispatchers.IO)
+            .collect { event ->
+                val text = event.content?.parts?.firstOrNull()?.text
+                if (!text.isNullOrBlank()) {
+                    resultView?.text = text
+                    Log.d("Agent", text)
+                }
+            }
+    }
+
+    private suspend fun fetchWeather(location: String): String {
+        return withContext(Dispatchers.IO) {
+            try {
+                val encoded = URLEncoder.encode(location, "utf-8")
+                val url = URL("https://wttr.in/$encoded?format=3")
+                val conn = url.openConnection() as HttpURLConnection
+                conn.connectTimeout = 5000
+                conn.readTimeout = 5000
+                conn.requestMethod = "GET"
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } catch (e: Exception) {
+                "获取天气失败: ${e.message}"
             }
         }
     }
