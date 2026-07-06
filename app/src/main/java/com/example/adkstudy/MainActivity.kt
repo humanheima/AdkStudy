@@ -19,18 +19,18 @@ import com.google.adk.kt.utils.mlkit.GenerativeModelHelpers
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 
 /**
  * Created by dumingwei on 2026/6/30
  * Desc:
  */
 class MainActivity : AppCompatActivity() {
+
+    private val TAG = "MainActivity"
 
     private val sessionService = InMemorySessionService()
     private val onDeviceSessionService = InMemorySessionService()
@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         val resultView = findViewById<MaterialTextView>(R.id.tvAgentResult)
         findViewById<MaterialButton>(R.id.btnRunAgent).setOnClickListener {
             lifecycleScope.launch {
-                execute("上海现在几点了？", resultView)
+                execute("上海现在几点了？")
             }
         }
 
@@ -97,28 +97,30 @@ class MainActivity : AppCompatActivity() {
 
         // Weather query button
         val weatherButton = findViewById<MaterialButton>(R.id.btnQueryWeather)
-        val weatherResultView = findViewById<MaterialTextView>(R.id.tvWeatherResult)
         weatherButton.setOnClickListener {
             weatherButton.isEnabled = false
-            weatherResultView.text = getString(R.string.weather_fetching)
             lifecycleScope.launch {
-                val weatherText = fetchWeather("Shanghai")
-                weatherResultView.text = weatherText
-                weatherButton.isEnabled = true
+                execute("shanghai 天气怎么样")
             }
         }
     }
 
-    private suspend fun execute(text: String, resultView: MaterialTextView?) {
+    private suspend fun execute(text: String) {
+        val resultView = findViewById<MaterialTextView>(R.id.tvAgentResult)
+        resultView.text = "正在执行，请稍候..."
         runner.runAsync(
             userId = "user-123",
             sessionId = "session-123",
             newMessage = Content(
                 role = Role.USER,
-                parts = listOf(Part(text = text))
+                parts = listOf(Part(text = text), Part("使用 getWeather 工具，回答不需要转化成中文"))
             )
         )
             .flowOn(Dispatchers.IO)
+            .catch {
+                resultView?.text = it.message
+                Log.d(TAG, "execute: error = ${it.message}")
+            }
             .collect { event ->
                 val text = event.content?.parts?.firstOrNull()?.text
                 if (!text.isNullOrBlank()) {
@@ -126,22 +128,6 @@ class MainActivity : AppCompatActivity() {
                     Log.d("Agent", text)
                 }
             }
-    }
-
-    private suspend fun fetchWeather(location: String): String {
-        return withContext(Dispatchers.IO) {
-            try {
-                val encoded = URLEncoder.encode(location, "utf-8")
-                val url = URL("https://wttr.in/$encoded?format=3")
-                val conn = url.openConnection() as HttpURLConnection
-                conn.connectTimeout = 5000
-                conn.readTimeout = 5000
-                conn.requestMethod = "GET"
-                conn.inputStream.bufferedReader().use { it.readText() }
-            } catch (e: Exception) {
-                "获取天气失败: ${e.message}"
-            }
-        }
     }
 
     private suspend fun getOnDeviceRunner(): InMemoryRunner {
